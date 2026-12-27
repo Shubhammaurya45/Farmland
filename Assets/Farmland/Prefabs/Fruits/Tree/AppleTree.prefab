@@ -415,7 +415,7 @@ MonoBehaviour:
   treeCam: {fileID: 7588519910709040388}
   maxShakeMagnitude: 0.01
   shakeDuration: 0.15
-  shakeIncrement: 0.1
+  shakeIncrement: 0.01
 --- !u!1001 &961175293985873322
 PrefabInstance:
   m_ObjectHideFlags: 0

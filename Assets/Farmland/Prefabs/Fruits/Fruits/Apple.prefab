@@ -49,7 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Apple
   cropData: {fileID: 11400000, guid: 235e1787a7816004e98648a495f85741, type: 2}
   appleRenderer: {fileID: 1851914895814669921}
-  rigidbody: {fileID: 1197899081571605980}
+  rigidBody: {fileID: 1197899081571605980}
   shakeMultiplier: 1
 --- !u!54 &1197899081571605980
 Rigidbody:
