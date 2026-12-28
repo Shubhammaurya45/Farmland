@@ -19,6 +19,7 @@ public class TransationEffectManager : MonoBehaviour
     private int coinAmount;
 
     private Camera mainCamera;
+    private ParticleSystem.Particle[] particleBuffer = new ParticleSystem.Particle[0];
 
     private void Start()
     {
@@ -60,7 +61,10 @@ public class TransationEffectManager : MonoBehaviour
         ParticleSystem.MainModule main = coinPS.main;
         main.gravityModifier = 0;
 
-        ParticleSystem.Particle[] particles = new ParticleSystem.Particle[coinAmount];
+        if (particleBuffer.Length < coinAmount)
+            particleBuffer = new ParticleSystem.Particle[coinAmount];
+
+        ParticleSystem.Particle[] particles = particleBuffer;
 
         coinPS.GetParticles(particles);
 

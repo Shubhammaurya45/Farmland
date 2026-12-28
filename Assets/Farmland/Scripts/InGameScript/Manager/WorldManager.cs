@@ -69,13 +69,18 @@ public class WorldManager : MonoBehaviour
 
     private void InitializeWorld()
     {
+        ChunkSaveManager chunkSaveManager = ChunkSaveManager.Instance != null
+            ? ChunkSaveManager.Instance
+            : FindFirstObjectByType<ChunkSaveManager>();
+
         for (int i = 0; i < world.childCount; i++)
         {
             Chunks chunk = world.GetChild(i).GetComponent<Chunks>();
             if (chunk == null)
                 continue;
 
-            FindFirstObjectByType<ChunkSaveManager>().RegisterChunk(chunk);
+            if (chunkSaveManager != null)
+                chunkSaveManager.RegisterChunk(chunk);
         }
         InitializeGrid();
         UpdateGridRender();

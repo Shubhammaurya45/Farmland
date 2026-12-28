@@ -19,7 +19,7 @@ public static class SaveSystem
                 Directory.CreateDirectory(SaveFolder);
             }
 
-            string json = JsonUtility.ToJson(data, true);
+            string json = JsonUtility.ToJson(data);
 
             string path = GetSavePath(fileName);
             string tempPath = path + ".tmp";
@@ -32,8 +32,6 @@ public static class SaveSystem
             }
 
             File.Move(tempPath, path);
-
-            Debug.Log("Game Saved Successfully!");
         }
         catch (System.Exception e)
         {

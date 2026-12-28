@@ -80,23 +80,18 @@ public class CropSaveManager : MonoBehaviour
             return;
 
         string fieldID = field.GetFieldID();
-        CropFieldSaveData fresh = field.CreateSaveData(fieldID);
 
         if (fieldLookup.TryGetValue(fieldID, out CropFieldSaveData data))
         {
-            data.fieldState = fresh.fieldState;
-            data.tilesSown = fresh.tilesSown;
-            data.tilesWatered = fresh.tilesWatered;
-            data.tilesHarvest = fresh.tilesHarvest;
-            data.tileStates.Clear();
-            data.tileStates.AddRange(fresh.tileStates);
+            field.WriteSaveData(data);
         }
         else
         {
-            fieldLookup.Add(fieldID, fresh);
-            saveManager.gameData.cropFields.Add(fresh);
+            data = field.CreateSaveData(fieldID);
+            fieldLookup.Add(fieldID, data);
+            saveManager.gameData.cropFields.Add(data);
         }
 
-        saveManager.SaveGame();
+        saveManager.RequestSave();
     }
 }

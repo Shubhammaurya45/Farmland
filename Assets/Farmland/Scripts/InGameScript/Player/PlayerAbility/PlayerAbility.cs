@@ -9,6 +9,7 @@ public class PlayerAbility : MonoBehaviour
 
     protected CropField currentCropField;
     protected PlayerAnimationEvent animationEvents;
+    private Collider cropFieldCollider;
 
     protected virtual void Start()
     {
@@ -55,12 +56,28 @@ public class PlayerAbility : MonoBehaviour
         StopAbilityAnimation();
     }
 
-    protected virtual void OnTriggerEnter(Collider other)
+    protected CropField ResolveCropField(Collider other)
     {
+        if (other == null)
+            return null;
+
+        if (other == cropFieldCollider && currentCropField != null)
+            return currentCropField;
+
         if (!other.CompareTag("CropField"))
-            return;
+            return null;
 
         CropField field = other.GetComponentInParent<CropField>();
+
+        if (field != null)
+            cropFieldCollider = other;
+
+        return field;
+    }
+
+    protected virtual void OnTriggerEnter(Collider other)
+    {
+        CropField field = ResolveCropField(other);
 
         if (field == null)
             return;
@@ -71,10 +88,7 @@ public class PlayerAbility : MonoBehaviour
 
     protected virtual void OnTriggerStay(Collider other)
     {
-        if (!other.CompareTag("CropField"))
-            return;
-
-        CropField field = other.GetComponentInParent<CropField>();
+        CropField field = ResolveCropField(other);
 
         if (field == null)
             return;
@@ -90,7 +104,10 @@ public class PlayerAbility : MonoBehaviour
 
     protected virtual void OnTriggerExit(Collider other)
     {
-        if (!other.CompareTag("CropField"))
+        if (other == cropFieldCollider)
+            cropFieldCollider = null;
+
+        if (other == null || !other.CompareTag("CropField"))
             return;
 
         CropField field = other.GetComponentInParent<CropField>();

@@ -8,6 +8,10 @@ public class SaveManager : MonoBehaviour
     public GameSaveData gameData;
 
     private const string SAVE_FILE = "MyGameSave";
+    private const float SAVE_DELAY = 1.5f;
+
+    private bool savePending;
+    private float saveAt;
 
     private void Awake()
     {
@@ -33,8 +37,24 @@ public class SaveManager : MonoBehaviour
             Instance = null;
     }
 
+    public void RequestSave()
+    {
+        if (savePending)
+            return;
+
+        savePending = true;
+        saveAt = Time.unscaledTime + SAVE_DELAY;
+    }
+
+    private void Update()
+    {
+        if (savePending && Time.unscaledTime >= saveAt)
+            SaveGame();
+    }
+
     public void SaveGame()
     {
+        savePending = false;
         SaveSystem.Save(gameData, SAVE_FILE);
     }
 
@@ -64,6 +84,7 @@ public class SaveManager : MonoBehaviour
 
     public void DeleteGame()
     {
+        savePending = false;
         SaveSystem.DeleteSave(SAVE_FILE);
 
         gameData = new GameSaveData();

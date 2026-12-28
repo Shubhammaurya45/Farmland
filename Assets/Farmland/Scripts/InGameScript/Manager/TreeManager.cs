@@ -5,10 +5,18 @@ public class TreeManager : MonoBehaviour
 {
     public static Action<Tree> enteredInTreeZone;
     public static Action exitTreeMode;
+    public static TreeManager Instance;
+
     private Tree tree;
     private bool isInTreeZone;
     private bool isInTreeMode;
     private bool isTreeButtonShown;
+
+    private void Awake()
+    {
+        if (Instance == null)
+            Instance = this;
+    }
 
     private void OnEnable()
     {
@@ -30,6 +38,9 @@ public class TreeManager : MonoBehaviour
     private void OnDestroy()
     {
         UIManager.Instance?.TreeUIButton.onClick.RemoveListener(TreeClickCallBack);
+
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Update()

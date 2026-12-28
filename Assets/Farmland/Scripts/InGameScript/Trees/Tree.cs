@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Tree : MonoBehaviour
 {
+    private static readonly int MagnitudeId = Shader.PropertyToID("_Magnitude");
+
     private TreeManager treeManager;
 
     [SerializeField]
@@ -28,12 +30,18 @@ public class Tree : MonoBehaviour
 
     private float shakeMagnitude;
     private Tween shakeTween;
+    private Fruit[] fruits;
+    private Material[] treeMaterials;
 
     public static Action<CropData> onFruitHarvest;
 
     private void Start()
     {
-        treeManager = FindFirstObjectByType<TreeManager>();
+        treeManager = TreeManager.Instance != null
+            ? TreeManager.Instance
+            : FindFirstObjectByType<TreeManager>();
+        CacheFruits();
+        CacheMaterials();
         DisableTreeCamera();
         UpdateMaterial();
     }
@@ -47,11 +55,20 @@ public class Tree : MonoBehaviour
         StartShake(maxShakeMagnitude);
         shakeSliderValue += shakeIncrement;
         UIManager.Instance.UpdateShakeSliderValue(shakeSliderValue);
-        for (int i = 0; i < fruitParent.childCount; i++)
-        {
-            Fruit currentFruit = fruitParent.GetChild(i).GetComponent<Fruit>();
 
-            float fruitPercent = ((float)i / fruitParent.childCount);
+        if (fruits == null)
+            CacheFruits();
+
+        int fruitCount = fruits.Length;
+
+        for (int i = 0; i < fruitCount; i++)
+        {
+            Fruit currentFruit = fruits[i];
+
+            if (currentFruit == null)
+                continue;
+
+            float fruitPercent = ((float)i / fruitCount);
             if (shakeSliderValue > fruitPercent && !currentFruit.IsFree())
                 ReleaseFruit(currentFruit);
         }
@@ -65,7 +82,7 @@ public class Tree : MonoBehaviour
     private void ReleaseFruit(Fruit currentFruit)
     {
         currentFruit.Release();
-        onFruitHarvest.Invoke(currentFruit.CropData);
+        onFruitHarvest?.Invoke(currentFruit.CropData);
     }
 
     public void StopShake()
@@ -94,22 +111,59 @@ public class Tree : MonoBehaviour
         target.UpdateMaterial();
     }
 
-    private void UpdateMaterial()
+    private void CacheFruits()
     {
-        foreach (Renderer treeRenderer in renderers)
+        if (fruitParent == null)
         {
-            if (treeRenderer != null)
-                treeRenderer.material.SetFloat("_Magnitude", shakeMagnitude);
+            fruits = Array.Empty<Fruit>();
+            return;
         }
 
-        foreach (Transform fruitT in fruitParent)
-        {
-            Fruit apple = fruitT.GetComponent<Fruit>();
+        int count = fruitParent.childCount;
+        fruits = new Fruit[count];
 
-            if (apple.IsFree())
+        for (int i = 0; i < count; i++)
+            fruits[i] = fruitParent.GetChild(i).GetComponent<Fruit>();
+    }
+
+    private void CacheMaterials()
+    {
+        if (renderers == null)
+        {
+            treeMaterials = Array.Empty<Material>();
+            return;
+        }
+
+        treeMaterials = new Material[renderers.Length];
+
+        for (int i = 0; i < renderers.Length; i++)
+            treeMaterials[i] = renderers[i] != null ? renderers[i].material : null;
+    }
+
+    private void UpdateMaterial()
+    {
+        if (treeMaterials == null)
+            CacheMaterials();
+
+        for (int i = 0; i < treeMaterials.Length; i++)
+        {
+            Material treeMaterial = treeMaterials[i];
+
+            if (treeMaterial != null)
+                treeMaterial.SetFloat(MagnitudeId, shakeMagnitude);
+        }
+
+        if (fruits == null)
+            CacheFruits();
+
+        for (int i = 0; i < fruits.Length; i++)
+        {
+            Fruit fruit = fruits[i];
+
+            if (fruit == null || fruit.IsFree())
                 continue;
 
-            apple.Shake(shakeMagnitude);
+            fruit.Shake(shakeMagnitude);
         }
     }
 
@@ -127,12 +181,15 @@ public class Tree : MonoBehaviour
 
     public bool IsFruitReady()
     {
-        if (fruitParent.childCount == 0)
+        if (fruits == null)
+            CacheFruits();
+
+        if (fruits.Length == 0)
             return false;
 
-        for (int i = 0; i < fruitParent.childCount; i++)
+        for (int i = 0; i < fruits.Length; i++)
         {
-            if (!fruitParent.GetChild(i).GetComponent<Fruit>().isFruitReady())
+            if (fruits[i] == null || !fruits[i].isFruitReady())
                 return false;
         }
 
@@ -141,8 +198,14 @@ public class Tree : MonoBehaviour
 
     private void ResetTree()
     {
-        for (int i = 0; i < fruitParent.childCount; i++)
-            fruitParent.GetChild(i).GetComponent<Fruit>().Reset();
+        if (fruits == null)
+            CacheFruits();
+
+        for (int i = 0; i < fruits.Length; i++)
+        {
+            if (fruits[i] != null)
+                fruits[i].Reset();
+        }
 
         shakeSliderValue = 0;
     }

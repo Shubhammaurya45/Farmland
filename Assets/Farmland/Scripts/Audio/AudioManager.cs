@@ -76,6 +76,10 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+#if !UNITY_EDITOR
+        Application.targetFrameRate = 60;
+#endif
+
         musicSource.loop = true;
         musicSource.playOnAwake = false;
 

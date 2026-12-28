@@ -24,12 +24,10 @@ public class FootstepAudio : MonoBehaviour
 
     private void Update()
     {
-        if (controller == null || audioSource == null)
+        if (controller == null || audioSource == null || !audioSource.isPlaying)
             return;
 
-        Vector3 velocity = Vector3.ProjectOnPlane(controller.velocity, Vector3.up);
-
-        if (!controller.isGrounded || velocity.magnitude < minMoveSpeed)
+        if (!controller.isGrounded || Vector3.ProjectOnPlane(controller.velocity, Vector3.up).sqrMagnitude < minMoveSpeed * minMoveSpeed)
         {
             audioSource.Stop();
         }

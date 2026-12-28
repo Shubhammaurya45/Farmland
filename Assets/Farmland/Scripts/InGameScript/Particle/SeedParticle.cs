@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,30 +10,32 @@ public class SeedParticle : MonoBehaviour
     private readonly List<ParticleCollisionEvent> collisionEvents =
         new List<ParticleCollisionEvent>();
 
+    private ParticleSystem particleSystemComponent;
+    private Vector3[] collisionPositions = new Vector3[0];
+
+    private void Awake()
+    {
+        particleSystemComponent = GetComponent<ParticleSystem>();
+    }
+
     private void OnParticleCollision(GameObject other)
     {
-        if (other == null)
-            return;
-
-        ParticleSystem ps = GetComponent<ParticleSystem>();
-
-        if (ps == null)
+        if (other == null || particleSystemComponent == null)
             return;
 
         collisionEvents.Clear();
 
-        int collisionAmount = ps.GetCollisionEvents(other, collisionEvents);
+        int collisionAmount = particleSystemComponent.GetCollisionEvents(other, collisionEvents);
 
         if (collisionAmount == 0)
             return;
 
-        Vector3[] collisionPositions = new Vector3[collisionAmount];
+        if (collisionPositions.Length != collisionAmount)
+            collisionPositions = new Vector3[collisionAmount];
 
         for (int i = 0; i < collisionAmount; i++)
-        {
             collisionPositions[i] = collisionEvents[i].intersection;
 
-            onSeedCollided?.Invoke(collisionPositions);
-        }
+        onSeedCollided?.Invoke(collisionPositions);
     }
 }

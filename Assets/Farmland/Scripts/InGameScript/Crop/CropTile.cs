@@ -98,7 +98,7 @@ public class CropTile : MonoBehaviour
         currentCropState = CropTileState.Empty;
         crop.ScaleDown();
         StartColorTransition(Color.white, 1f);
-        onCropHarvest.Invoke(cropData);
+        onCropHarvest?.Invoke(cropData);
     }
 
     private void StartColorTransition(Color targetColor, float duration)

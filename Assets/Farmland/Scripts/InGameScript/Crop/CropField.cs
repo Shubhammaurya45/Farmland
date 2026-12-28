@@ -18,6 +18,7 @@ public class CropField : MonoBehaviour
     private int tilesHarvest;
     public CropFieldState fieldState;
     private CropSaveManager cropSaveManager;
+    private string cachedFieldID;
 
     [Header("Action")]
     public static Action<CropField> onFullySown;
@@ -182,12 +183,17 @@ public class CropField : MonoBehaviour
 
     public string GetFieldID()
     {
-        Chunks chunk = GetComponentInParent<Chunks>(true);
-        string path = BuildRelativePath(chunk != null ? chunk.transform : null);
+        if (cachedFieldID == null)
+        {
+            Chunks chunk = GetComponentInParent<Chunks>(true);
+            string path = BuildRelativePath(chunk != null ? chunk.transform : null);
 
-        return chunk != null
-            ? "Chunk" + chunk.GetChunkID() + ":" + path
-            : "Global:" + path;
+            cachedFieldID = chunk != null
+                ? "Chunk" + chunk.GetChunkID() + ":" + path
+                : "Global:" + path;
+        }
+
+        return cachedFieldID;
     }
 
     private string BuildRelativePath(Transform root)
@@ -209,16 +215,27 @@ public class CropField : MonoBehaviour
     {
         CropFieldSaveData data = new CropFieldSaveData();
         data.fieldID = fieldID;
+        WriteSaveData(data);
+        return data;
+    }
+
+    public void WriteSaveData(CropFieldSaveData data)
+    {
+        if (data == null)
+            return;
+
         data.fieldState = fieldState;
         data.tilesSown = tilesSown;
         data.tilesWatered = tilesWatered;
         data.tilesHarvest = tilesHarvest;
+
+        if (data.tileStates == null)
+            data.tileStates = new List<int>();
+
         data.tileStates.Clear();
 
         for (int i = 0; i < cropTiles.Count; i++)
             data.tileStates.Add((int)cropTiles[i].currentCropState);
-
-        return data;
     }
 
     public void RestoreFromSave(CropFieldSaveData data)

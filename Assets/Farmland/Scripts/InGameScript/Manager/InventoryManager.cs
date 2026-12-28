@@ -94,7 +94,7 @@ public class InventoryManager : MonoBehaviour
                 savedItems.Add(new InventoryItemSaveData(items[i].cropType, items[i].amount));
         }
 
-        saveManager.SaveGame();
+        saveManager.RequestSave();
     }
 
     private SaveManager GetSaveManager()

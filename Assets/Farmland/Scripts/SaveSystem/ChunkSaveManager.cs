@@ -3,9 +3,23 @@ using UnityEngine;
 
 public class ChunkSaveManager : MonoBehaviour
 {
+    public static ChunkSaveManager Instance;
+
     private readonly Dictionary<int, ChunkSaveData> chunkLookup = new Dictionary<int, ChunkSaveData>();
     private SaveManager saveManager;
     private bool initialized;
+
+    private void Awake()
+    {
+        if (Instance == null)
+            Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
 
     private bool EnsureInitialized()
     {
@@ -83,12 +97,16 @@ public class ChunkSaveManager : MonoBehaviour
         data.isUnlocked = chunk.IsChunkUnlocked();
     }
 
-    public void SaveDirtyChunk(Chunks chunk)
+    public void SaveDirtyChunk(Chunks chunk, bool saveImmediately = false)
     {
         if (!EnsureInitialized())
             return;
 
         UpdateChunk(chunk);
-        saveManager.SaveGame();
+
+        if (saveImmediately)
+            saveManager.SaveGame();
+        else
+            saveManager.RequestSave();
     }
 }

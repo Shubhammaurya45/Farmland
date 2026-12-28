@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PlayerAnimator : MonoBehaviour
 {
+    private static readonly int MoveSpeedId = Animator.StringToHash("moveSpeed");
+
     [Header("Reference")]
     [SerializeField]
     private Animator animator;
@@ -9,6 +11,7 @@ public class PlayerAnimator : MonoBehaviour
     private bool sowActive;
     private bool waterActive;
     private bool harvestActive;
+    private float lastMoveSpeed = -1f;
 
     private void Start()
     {
@@ -18,7 +21,13 @@ public class PlayerAnimator : MonoBehaviour
 
     public void SetPlayerMoveAnimation(Vector3 moveVector)
     {
-        animator.SetFloat("moveSpeed", moveVector.magnitude);
+        float moveSpeed = moveVector.magnitude;
+
+        if (Mathf.Abs(moveSpeed - lastMoveSpeed) < 0.01f)
+            return;
+
+        lastMoveSpeed = moveSpeed;
+        animator.SetFloat(MoveSpeedId, moveSpeed);
     }
 
     public void PlaySowAnimation()

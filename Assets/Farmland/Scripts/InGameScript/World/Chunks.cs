@@ -36,8 +36,11 @@ public class Chunks : MonoBehaviour
     {
         currentPrice = loadPrice;
         SetChunkPriceUI(loadPrice);
-        if (currentPrice <= 0)
-            UnlockChunk(false);
+        if (currentPrice <= 0 || chunkUnlocked)
+        {
+            DisplayUnlockElement();
+            chunkUnlocked = true;
+        }
     }
 
     public void UpdateWalls(int configuration)
@@ -63,13 +66,15 @@ public class Chunks : MonoBehaviour
 
     public void TryToUnlock()
     {
-        if (CashManager.Instance.GetCoin() <= 0)
+        CashManager cashManager = CashManager.Instance;
+
+        if (cashManager == null || cashManager.GetCoin() <= 0)
             return;
 
         currentPrice--;
-        CashManager.Instance.ReduceCoin(1);
+        cashManager.ReduceCoin(1);
         SetChunkPriceUI(currentPrice);
-        FindFirstObjectByType<ChunkSaveManager>().SaveDirtyChunk(this);
+        SaveChunk(false);
 
         if (currentPrice <= 0)
             UnlockChunk();
@@ -79,10 +84,20 @@ public class Chunks : MonoBehaviour
     {
         DisplayUnlockElement();
         chunkUnlocked = true;
-        FindFirstObjectByType<ChunkSaveManager>().SaveDirtyChunk(this);
+        SaveChunk(true);
 
         if (triggerAction)
             onChunkUnlock?.Invoke();
+    }
+
+    private void SaveChunk(bool saveImmediately)
+    {
+        ChunkSaveManager manager = ChunkSaveManager.Instance != null
+            ? ChunkSaveManager.Instance
+            : FindFirstObjectByType<ChunkSaveManager>();
+
+        if (manager != null)
+            manager.SaveDirtyChunk(this, saveImmediately);
     }
 
     public void SetChunkPriceUI(int price)

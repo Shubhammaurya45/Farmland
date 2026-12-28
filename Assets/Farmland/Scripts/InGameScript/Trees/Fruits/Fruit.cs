@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class Fruit : MonoBehaviour
 {
+    private static readonly int MagnitudeId = Shader.PropertyToID("_Magnitude");
+    private static int groundLayer = int.MinValue;
+
     private enum FruitState
     {
         Ready,
@@ -25,6 +28,7 @@ public class Fruit : MonoBehaviour
     private Vector3 initialPosition;
     private Quaternion initialRotation;
     private FruitState fruitState;
+    private Material appleMaterial;
 
     private void Awake()
     {
@@ -39,7 +43,10 @@ public class Fruit : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
+        if (groundLayer == int.MinValue)
+            groundLayer = LayerMask.NameToLayer("Ground");
+
+        if (collision.gameObject.layer == groundLayer)
         {
             AudioManager.Instance.PlayFruitDropSound();
         }
@@ -48,13 +55,21 @@ public class Fruit : MonoBehaviour
     public void Shake(float shakeMagnitude)
     {
         float realShakeMagnitude = shakeMagnitude * shakeMultiplier;
-        appleRenderer.material.SetFloat("_Magnitude", realShakeMagnitude);
+        GetAppleMaterial().SetFloat(MagnitudeId, realShakeMagnitude);
     }
 
     public void Release()
     {
         rigidBody.isKinematic = false;
-        appleRenderer.material.SetFloat("_Magnitude", 0);
+        GetAppleMaterial().SetFloat(MagnitudeId, 0);
+    }
+
+    private Material GetAppleMaterial()
+    {
+        if (appleMaterial == null)
+            appleMaterial = appleRenderer.material;
+
+        return appleMaterial;
     }
 
     public bool IsFree() => !rigidBody.isKinematic;

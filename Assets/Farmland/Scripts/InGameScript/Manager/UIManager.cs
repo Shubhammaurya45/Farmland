@@ -41,6 +41,8 @@ public class UIManager : MonoBehaviour
 
     public TreeShakeButtonInput ShakeButtonUI => shakeButton;
 
+    private int lastCropToolState = -1;
+
     private void Awake()
     {
         if (Instance == null)
@@ -69,10 +71,20 @@ public class UIManager : MonoBehaviour
         UpdateCropToolUI(state);
     }
 
-    public void HideCropToolUI() => cropToolUI.SetActive(false);
+    public void HideCropToolUI()
+    {
+        cropToolUI.SetActive(false);
+        lastCropToolState = -1;
+    }
 
     public void UpdateCropToolUI(CropFieldState state)
     {
+        int stateValue = (int)state;
+
+        if (lastCropToolState == stateValue)
+            return;
+
+        lastCropToolState = stateValue;
         SowToolButton.SetActive(state == CropFieldState.Empty);
         waterToolButton.SetActive(state == CropFieldState.FullSown);
         harvestToolButton.SetActive(state == CropFieldState.FullWatered);
