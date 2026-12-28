@@ -124,7 +124,7 @@ Farmland/
 │   │   │   ├── LoadingScene.unity     Async loading screen with progress bar
 │   │   │   ├── GameScene.unity        Playable world
 │   │   │   └── Mobile_Joystick.unity  Joystick test scene
-│   │   └── Scripts/                   All gameplay C# (see below)
+│   │   └── Scripts/                   All gameplay C# scripts
 │   ├── Mobile Farming Game/           Shared animations & materials
 │   ├── NaughtyAttributes/             Third-party inspector attributes (MIT)
 │   ├── Plugins/                       Plugin / package files
@@ -143,24 +143,6 @@ Farmland/
 ```
 
 Build scenes (in order): `MainMenu` → `LoadingScene` → `GameScene`.
-
-### Scripts overview (`Assets/Farmland/Scripts`)
-
-| Folder | What it contains |
-| --- | --- |
-| `Audio/` | `AudioManager`, `AudioData`, `PlayerAudioEvents`, `FootStepAudio` |
-| `InGameScript/Crop/` | `Crop`, `CropData`, `CropField`, `CropTile` — tile-by-tile sow → water → harvest flow |
-| `InGameScript/Inventory/` | `Inventory`, `InventoryItem`, `InventoryDisplay`, `UICropContainer` |
-| `InGameScript/Manager/` | `WorldManager` (chunk grid + walls), `UIManager`, `DataManager`, `CashManager`, `InventoryManager`, `TreeManager`, `TransationEffectManager`, `BackButton`, `Enums` |
-| `InGameScript/MobileJoystick/` | `MobileJoystick` — dynamic on-screen joystick |
-| `InGameScript/Particle/` | `SeedParticle`, `WaterParticle` — particle-to-crop collision |
-| `InGameScript/Player/` | `PlayerMovement`, `PlayerAnimator`, `PlayerDetection`, `PlayerToolSelector`, `PlayerBuyerInteractor`, `PlayerAnimationEvent`, `PlayerAbility/*` |
-| `InGameScript/Trees/` | `Tree`, `TreeShakeButtonInput`, `Fruits/Fruit` |
-| `InGameScript/World/` | `Chunks`, `ChunkWalls` |
-| `InGameScript/` | `UICashContainer` |
-| `LoadingSceneScripts/` | `LoadingScreen` + `LoadingManager` (async scene loading) |
-| `MenuScripts/` | `MainMenuManager` |
-| `SaveSystem/` | `SaveManager`, `SaveSystem`, `GameSaveData`, `ChunkSaveManager`, `ChunkSaveData`, `CropSaveManager`, `CropFieldSaveData`, `InventoryItemSaveData` |
 
 ---
 
